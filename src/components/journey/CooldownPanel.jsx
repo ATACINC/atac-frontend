@@ -97,7 +97,7 @@ export default function CooldownPanel({ endsAt, navigate }) {
           </div>
           <div className="jr-hero-timer" style={{ textAlign: 'center', background: J.panelDeep, borderRadius: 8, padding: 24 }}>
             <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.14em', color: J.subtle, textTransform: 'uppercase' }}>Next scored attempt</div>
-            <div style={{ fontSize: 'clamp(40px, 6vw, 56px)', fontWeight: 800, color: cd.ready ? J.greenText : J.heading, lineHeight: 1.1, margin: '8px 0', fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontSize: 'clamp(40px, 6vw, 56px)', fontWeight: 800, color: cd.ready ? J.greenText : J.heading, lineHeight: 1.1, margin: '8px 0', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
               {cd.text || '...'}
             </div>
             {!cd.ready && endsAt && <div>{formatWhen(endsAt)}</div>}

@@ -345,6 +345,13 @@ export default function Dashboard() {
   // 24h retake window. Used to give the welcome subtitle state-correct
   // copy instead of the stale "complete your assessment" default.
   const isSimulatorCooldown = isFlowReady && flowState.nextStep === 'simulator_cooldown';
+  // Phase 1 journey: in every simulator state the progress tracker and the
+  // state hero carry the next action, so the legacy welcome line and the
+  // empty credentials/certificate grid are redundant (and overlap on phones).
+  const inSimJourney = isFlowReady && [
+    'take_simulator', 'simulator_cooldown', 'simulator_incomplete_cooldown',
+    'simulator_queued', 'simulator_pending_review',
+  ].includes(flowState.nextStep);
 
   const latestCred = credentials[0];
   const dims       = result?.dimensions || {};
@@ -774,7 +781,7 @@ export default function Dashboard() {
         )}
 
         {/* -- Welcome line -- */}
-        {!hasCred && <div className="vault-up" style={{ marginBottom: 32 }}>
+        {!hasCred && !inSimJourney && <div className="vault-up" style={{ marginBottom: 32 }}>
           <div style={{ fontFamily: VAULT_DISPLAY, fontSize: 46, fontWeight: 300, color: WHITE, lineHeight: 1.05 }}>
             {`Welcome, ${firstName}.`}
           </div>
@@ -863,7 +870,7 @@ export default function Dashboard() {
         )}
 
         {/* -- Main grid -- */}
-        {!hasCred && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', gap: 28 }}>
+        {!hasCred && !inSimJourney && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', gap: 28 }}>
 
           {/* -- LEFT: credentials / get started -- */}
           <div>
