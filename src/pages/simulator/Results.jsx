@@ -36,6 +36,7 @@ import API, { getSimulatorStatus } from '../../api/client';
 import FeedbackPanel from '../../components/FeedbackPanel';
 import CountUp from '../../components/CountUp';
 import SpeakingBandLine from '../../components/SpeakingBandLine';
+import { SIM_DIM_TIP, formatWhen, nextAttemptAt } from '../../components/journey/simJourney';
 import certificateSeal from '../../assets/agcx-certificate-seal-cropped.png';
 import { color as ds, font as dsFont, goldButton } from '../../designSystem/tokens';
 
@@ -63,7 +64,7 @@ const DIMENSION_LABEL = {
   empathy:    'Empathy',
   resolution: 'Resolution',
   tone:       'Tone',
-  close:      'Close',
+  close:      'Call close',
 };
 
 export default function Results() {
@@ -345,6 +346,7 @@ export default function Results() {
         deltaPts={deltaPts}
         dimensions={dimensions}
         weights={weights}
+        feedbackMap={feedbackMap}
         speakingBand={speakingBand}
         credentialId={credentialId}
         isPioneer={isPioneer}
@@ -361,13 +363,16 @@ export default function Results() {
   // actionable signal we can show. Exposing the model's written feedback is
   // a small backend follow-up.
   const improveAreas = DIMENSION_KEYS
-    .map((k) => ({ label: DIMENSION_LABEL[k], score: typeof dimensions[k] === 'number' ? dimensions[k] : null }))
+    .map((k) => ({ label: DIMENSION_LABEL[k], tip: SIM_DIM_TIP[k], score: typeof dimensions[k] === 'number' ? dimensions[k] : null }))
     .filter((d) => d.score != null)
     .sort((a, b) => a.score - b.score)
     .slice(0, 2);
 
   // "View my feedback" scrolls to the on-page breakdown; there is no
   // separate feedback route.
+  const nextAt = nextAttemptAt(statusData.scored_at);
+  const nextAttemptText = nextAt ? formatWhen(nextAt) : '';
+
   const scrollToBreakdown = () => {
     if (typeof document === 'undefined') return;
     const el = document.getElementById('sim-breakdown');
@@ -381,10 +386,10 @@ export default function Results() {
   return (
     <div style={containerStyle}>
       <div style={{ ...scoringCardStyle, maxWidth: 1080 }}>
-        <div style={{ ...kickerStyle, fontSize: 'clamp(13px, 2.4vw, 22px)', fontWeight: 700, textAlign: 'center', marginBottom: 20 }}>Assessment Scored</div>
+        <div style={{ ...kickerStyle, fontSize: 'clamp(13px, 2.4vw, 22px)', fontWeight: 700, textAlign: 'center', marginBottom: 20 }}>Call Simulator Scored</div>
 
         <h1 style={{ ...titleStyle, fontSize: 'clamp(34px, 7vw, 64px)', fontWeight: 600, margin: '0 0 24px' }}>
-          You did not pass this time, but you were close
+          {overallNum != null ? `You scored ${overallNum}. You need ${passThreshold}.` : 'Your call has been scored'}
         </h1>
 
         {/* Overall score circle - amber (close, not an error). */}
@@ -418,8 +423,8 @@ export default function Results() {
         {/* Approved body copy: actual score out of 100, with 70 to pass. */}
         <p style={{ textAlign: 'center', marginBottom: 36, fontFamily: VAULT_BODY, fontSize: 'clamp(17px, 2.8vw, 26px)', color: 'rgba(238,233,223,0.88)', lineHeight: 1.55 }}>
           {overallNum != null
-            ? `We recorded your call and scored it: ${overallNum} out of 100, with ${passThreshold} to pass. That is a strong, fixable gap. Look over your feedback below, and you can run the simulator again once your short cooldown ends.`
-            : `We recorded your call and your score is being finalized. Look over your feedback below, and you can run the simulator again once your short cooldown ends.`}
+            ? `That is ${deltaPts} ${pluralize(deltaPts, 'point')} to go. The notes on each area below come from your call. ${nextAttemptText ? `Your next scored attempt opens ${nextAttemptText}.` : 'Your next scored attempt opens after a short wait.'} All of this stays on your dashboard.`
+            : `Your score is being finalized. ${nextAttemptText ? `Your next scored attempt opens ${nextAttemptText}.` : ''}`}
         </p>
 
         {/* Areas to improve: the lowest one or two dimensions. */}
@@ -434,7 +439,7 @@ export default function Results() {
             }}
           >
             <div style={{ fontSize: 'clamp(13px, 2.2vw, 20px)', color: AMBER, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 800, marginBottom: 16 }}>
-              Areas to improve
+              Focus here next time
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               {improveAreas.map((d) => (
@@ -459,7 +464,9 @@ export default function Results() {
               ))}
             </div>
             <div style={{ marginTop: 16, fontSize: 'clamp(15px, 2.4vw, 22px)', color: MUTED, lineHeight: 1.5 }}>
-              Focus here next time. Your full breakdown is below.
+              {improveAreas.filter((d) => d.tip).map((d) => (
+                <span key={d.label} style={{ display: 'block', marginTop: 6 }}><b style={{ color: WHITE }}>{d.label}:</b> {d.tip}</span>
+              ))}
             </div>
           </div>
         )}
@@ -500,17 +507,17 @@ export default function Results() {
         <div style={{ marginTop: 26, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button
             type="button"
-            onClick={scrollToBreakdown}
+            onClick={() => navigate('/dashboard')}
             style={primaryBtn(false)}
           >
-            View My Feedback
+            Go to your dashboard
           </button>
           <button
             type="button"
-            onClick={() => navigate('/dashboard')}
+            onClick={scrollToBreakdown}
             style={outlinedBtn(false)}
           >
-            Back to Dashboard
+            Jump to my feedback
           </button>
         </div>
       </div>
@@ -562,9 +569,9 @@ function DimensionRow({ label, score, feedback, weight }) {
       {feedback && (
         <div
           style={{
-            fontSize: 'clamp(15px, 2.4vw, 22px)',
-            color: MUTED,
-            lineHeight: 1.5,
+            fontSize: 'clamp(16px, 2.4vw, 22px)',
+            color: '#E6E3DA',
+            lineHeight: 1.55,
             marginLeft: 'clamp(0px, 28vw, 246px)',
             marginRight: 'clamp(0px, 8vw, 88px)',
           }}
@@ -768,8 +775,8 @@ function outlinedBtn(disabled) {
 
 const WHAT_NEXT = [
   {
-    title: 'Your credential is permanent',
-    body: 'Your CRSA is recorded on the blockchain and verifiable forever. No expiry, no renewal fees.',
+    title: 'Valid for 24 months',
+    body: 'Your CRSA credential is valid for 24 months from the issue date. Its verification record remains permanently recorded and publicly verifiable.',
   },
   {
     title: 'Add to your profile',
@@ -787,6 +794,7 @@ function PassedCelebration({
   deltaPts,
   dimensions,
   weights,
+  feedbackMap = {},
   speakingBand,
   credentialId: initialCredentialId,
   isPioneer,
@@ -947,6 +955,7 @@ function PassedCelebration({
                   label={DIMENSION_LABEL[k]}
                   score={score}
                   weight={weight}
+                  feedback={feedbackMap[k] || ''}
                 />
               );
             })}
@@ -1615,7 +1624,7 @@ function PassedCelebration({
   );
 }
 
-function CelebrationDimensionRow({ label, score, weight }) {
+function CelebrationDimensionRow({ label, score, weight, feedback }) {
   const has = typeof score === 'number';
   const pct = has ? Math.max(0, Math.min(100, score)) : 0;
   // Animate the meter from 0 -> the REAL score on mount; reduced motion
@@ -1629,6 +1638,7 @@ function CelebrationDimensionRow({ label, score, weight }) {
     return () => cancelAnimationFrame(id);
   }, [pct, reduced]);
   return (
+    <div>
     <div className="sim-passed-dim-row">
       <div className="sim-passed-dim-label">
         <span>{label}</span>
@@ -1646,6 +1656,10 @@ function CelebrationDimensionRow({ label, score, weight }) {
       <div className="sim-passed-dim-score">
         {has ? Math.round(score) : '--'}
       </div>
+    </div>
+    {feedback && (
+      <p style={{ margin: '6px 0 18px', fontSize: 'clamp(16px, 2.2vw, 20px)', color: '#E6E3DA', lineHeight: 1.55 }}>{feedback}</p>
+    )}
     </div>
   );
 }

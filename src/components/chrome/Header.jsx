@@ -37,6 +37,7 @@ export default function Header({
         position: 'relative',
         zIndex: 20,
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 18,
@@ -53,7 +54,7 @@ export default function Header({
         style={{ height: logoHeight, width: 'auto', display: 'block', flex: '0 0 auto' }}
       />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 12, minWidth: 0, marginLeft: 'auto' }}>
         {right}
 
         {full && userName && (
@@ -90,15 +91,19 @@ export default function Header({
             style={{
               background: 'none',
               border: `1px solid ${color.border}`,
-              color: color.body,
               borderRadius: radius.sm,
-              padding: '9px 16px',
+              padding: '10px 16px',
+              minHeight: 44,
               fontSize: 14,
+              fontWeight: 600,
+              color: color.heading,
+              whiteSpace: 'nowrap',
+              flex: '0 0 auto',
               cursor: 'pointer',
               fontFamily: font.body,
             }}
           >
-            Sign Out
+            Sign out
           </button>
         )}
       </div>

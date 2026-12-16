@@ -5,7 +5,7 @@ import API from '../api/client';
 import certificateSeal from '../assets/agcx-certificate-seal-cropped.png';
 import { useToast } from '../hooks/useToast';
 import { usePhotoVerification } from '../hooks/usePhotoVerification';
-import CharterCounter from '../components/CharterCounter';
+import ProgressTracker from '../components/journey/ProgressTracker';
 import CharterCohortBlock from '../components/CharterCohortBlock';
 import CandidateStateRenderer from '../utils/CandidateStateRenderer';
 import RegistryConsentCard from '../components/RegistryConsentCard';
@@ -467,8 +467,11 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Charter Cohort counter, universal across all dashboard render branches */}
-        <CharterCounter variant="compact" />
+        {/* Phase 1 journey: three-step progress tracker. The universal
+            Charter counter bar was removed from the candidate dashboard: it
+            was unexplained to non-members. Members still see their
+            designation, with an explanation, in CharterCohortBlock. */}
+        <ProgressTracker flowState={flowState} />
 
         {/* Phase 5: candidate state-machine hero block. Returns null for
             view_credential / start_assessment / register (Dashboard's
@@ -493,7 +496,7 @@ export default function Dashboard() {
                     Welcome back, {firstName}.
                   </div>
                   <div style={{ fontSize: 17, color: 'rgba(238,233,223,0.72)', lineHeight: 1.75, maxWidth: 720 }}>
-                    Your certification is active, verifiable, and ready to share. This dashboard should feel like a credential command center, not a small receipt.
+                    Your certification is active, verifiable, and ready to share.
                   </div>
                 </div>
 
@@ -1190,8 +1193,8 @@ export default function Dashboard() {
                 <img src={certificateSeal} alt="" aria-hidden="true" style={{ position: 'absolute', bottom: -34, right: -34, width: 200, height: 200, objectFit: 'cover', borderRadius: '50%', opacity: 0.05, pointerEvents: 'none' }} />
                 <div style={{ position: 'relative', fontSize: 11, color: GOLD, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 18 }}>Your Certificate</div>
                 <div style={{ position: 'relative', fontSize: 15, color: MUTED, textAlign: 'center', padding: '52px 0', lineHeight: 1.8 }}>
-                  {isAwaitingSimulator ? (
-                    <>Complete the ATAC Call Readiness Simulator to earn your<br />blockchain-verified certificate.</>
+                  {(isAwaitingSimulator || isSimulatorCooldown) ? (
+                    <>Your certificate is issued the moment you pass the call simulator.<br />Your assessment result is saved and counts toward it.</>
                   ) : (
                     <>Complete your assessment to earn your<br />blockchain-verified certificate.</>
                   )}

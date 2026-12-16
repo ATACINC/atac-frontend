@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import CooldownPanel from '../components/journey/CooldownPanel';
 
 /* -- Vault tokens (mirror per-file convention used in Dashboard.jsx) -- */
 const BG    = '#080B12';
@@ -110,11 +111,11 @@ export default function CandidateStateRenderer({
   if (nextStep === 'simulator_cooldown') {
     // Note: the backend `reason` for this state embeds a raw ISO
     // timestamp ("Available again at 2026-...Z"), so it is intentionally
-    // NOT passed through. CooldownCard shows approved static copy plus
-    // the human-readable countdown derived from endsAt. navigate is
-    // passed so the button can launch the simulator once the timer
-    // reaches zero.
-    return <CooldownCard endsAt={timers?.simulator_cooldown_ends_at} navigate={navigate} />;
+    // NOT passed through. Phase 1 journey: CooldownPanel replaced the old
+    // dead-end card (disabled button + timer). It shows the last score, the
+    // scorer's feedback, focus areas, attempt history and the countdown, and
+    // switches to "Take the call simulator" once the timer reaches zero.
+    return <CooldownPanel endsAt={timers?.simulator_cooldown_ends_at} navigate={navigate} />;
   }
 
   if (nextStep === 'simulator_queued') {
@@ -332,150 +333,6 @@ function HeroCard({ accent, heading, body, ctaLabel, onClick, ctaDisabled, subte
       )}
     </div>
   );
-}
-
-/* ============================================================
- * Simulator cooldown card (with live countdown)
- * ============================================================ */
-
-function CooldownCard({ endsAt, navigate }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (!endsAt) return undefined;
-    // Refresh once a minute so the countdown ticks without burning frames.
-    const interval = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(interval);
-  }, [endsAt]);
-
-  const cd = formatCooldownTimer(endsAt, now);
-
-  return (
-    <div
-      className="vault-up sim-cd-card"
-      style={{
-        background: BG1,
-        border: `1px solid ${BORDER2}`,
-        borderLeft: `3px solid ${AMBER}`,
-        borderRadius: 4,
-        padding: '28px 32px',
-        marginBottom: 28,
-        fontFamily: VAULT_BODY,
-      }}
-    >
-      {/* Two-column on desktop (content | timer); stacks on mobile with
-          the timer block first. The media query lives here so the inline
-          style convention is preserved everywhere else. */}
-      <style>{`
-        .sim-cd-card { display: flex; flex-direction: row; align-items: center; gap: 32px; }
-        .sim-cd-left { flex: 1 1 0; min-width: 0; }
-        .sim-cd-right { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        @media (max-width: 768px) {
-          .sim-cd-card { flex-direction: column-reverse; align-items: stretch; gap: 22px; }
-          .sim-cd-right { width: 100%; }
-        }
-      `}</style>
-
-      <div className="sim-cd-left">
-        <div style={{ fontSize: 11, color: GOLD, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 14, fontWeight: 700 }}>
-          Cooldown in progress
-        </div>
-        <h2
-          style={{
-            fontFamily: VAULT_DISPLAY,
-            fontSize: 28,
-            fontWeight: 400,
-            color: WHITE,
-            margin: '0 0 12px',
-            lineHeight: 1.15,
-          }}
-        >
-          Your next attempt is almost ready
-        </h2>
-        <p
-          style={{
-            fontSize: 14,
-            color: 'rgba(238,233,223,0.76)',
-            lineHeight: 1.7,
-            margin: '0 0 22px',
-            maxWidth: 720,
-          }}
-        >
-          There is a short wait between attempts so you can come back fresh. Use the time to review your feedback so your next call is your strongest one.
-        </p>
-        <button
-          type="button"
-          disabled={!cd.ready}
-          aria-disabled={cd.ready ? undefined : 'true'}
-          onClick={cd.ready ? () => navigate('/simulator?auto=true') : undefined}
-          style={{
-            background: cd.ready ? GOLD : 'rgba(201,168,76,0.4)',
-            color: BG,
-            border: 'none',
-            borderRadius: 2,
-            padding: '13px 26px',
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            cursor: cd.ready ? 'pointer' : 'not-allowed',
-            fontFamily: VAULT_BODY,
-            opacity: cd.ready ? 1 : 0.7,
-          }}
-        >
-          Take the Simulator
-        </button>
-      </div>
-
-      <div className="sim-cd-right">
-        <div
-          style={{
-            fontSize: 11,
-            color: MUTED,
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            fontWeight: 700,
-            marginBottom: 10,
-            textAlign: 'center',
-          }}
-        >
-          Retry Opens In
-        </div>
-        <div
-          style={{
-            fontFamily: "'Consolas', 'Menlo', monospace",
-            fontSize: 'clamp(3rem, 8vw, 6rem)',
-            fontWeight: 700,
-            color: GOLD,
-            lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
-            textAlign: 'center',
-          }}
-        >
-          {cd.display}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Returns { ready, display }. While time remains, display is the
-// countdown with zero-padded minutes ("17h 08m" over an hour, "42m"
-// under). At or past the end timestamp, ready=true and display='Ready'.
-function formatCooldownTimer(endsAt, nowMs) {
-  if (!endsAt) return { ready: false, display: '' };
-  const end = new Date(endsAt).getTime();
-  if (Number.isNaN(end)) return { ready: false, display: '' };
-  if (end <= nowMs) return { ready: true, display: 'Ready' };
-  const totalMs = end - nowMs;
-  const hours = Math.floor(totalMs / (60 * 60 * 1000));
-  const minutes = Math.floor((totalMs % (60 * 60 * 1000)) / (60 * 1000));
-  if (hours > 0) {
-    return { ready: false, display: `${hours}h ${String(minutes).padStart(2, '0')}m` };
-  }
-  if (minutes > 0) return { ready: false, display: `${minutes}m` };
-  // Sub-minute remainder: show 1m rather than 0m while still in cooldown.
-  return { ready: false, display: '1m' };
 }
 
 /* ============================================================
