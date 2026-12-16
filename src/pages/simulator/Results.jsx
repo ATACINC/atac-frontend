@@ -218,23 +218,23 @@ export default function Results() {
   if (!statusData || statusData.status !== 'scored') {
     return (
       <div style={containerStyle}>
-        <div style={cardStyle}>
-          <div style={kickerStyle}>ATAC Call Readiness Simulator</div>
-          <h1 style={titleStyle}>Scoring your call...</h1>
-          <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.65, margin: '0 0 22px' }}>
+        <div style={scoringCardStyle}>
+          <div style={{ ...kickerStyle, fontSize: 'clamp(13px, 2.4vw, 22px)', fontWeight: 700, textAlign: 'center', marginBottom: 20 }}>ATAC Call Readiness Simulator</div>
+          <h1 style={{ ...titleStyle, fontSize: 'clamp(38px, 8vw, 72px)', fontWeight: 600, margin: '0 0 24px' }}>Scoring your call...</h1>
+          <p style={{ fontSize: 'clamp(17px, 2.8vw, 28px)', color: 'rgba(238,233,223,0.86)', lineHeight: 1.55, margin: '0 0 36px', textAlign: 'center' }}>
             Our scoring system is reviewing the conversation across five dimensions: greeting, empathy, resolution, tone, and close. This usually takes under a minute.
           </p>
 
           {/* Spinning ring + slowly rotating atac-seal (ds-anim-spin / -seal;
               both stop under prefers-reduced-motion). */}
-          <div style={{ position: 'relative', width: 96, height: 96, margin: '0 auto 18px' }}>
+          <div style={{ position: 'relative', width: 'min(192px, 44vw)', height: 'min(192px, 44vw)', margin: '0 auto 36px' }}>
             <div
               aria-hidden="true"
               className="ds-anim-spin"
               style={{
                 position: 'absolute', inset: 0,
                 borderRadius: '50%',
-                border: '2px solid rgba(239,192,60,0.18)',
+                border: '4px solid rgba(239,192,60,0.18)',
                 borderTopColor: GOLD,
               }}
             />
@@ -243,19 +243,19 @@ export default function Results() {
               alt=""
               aria-hidden="true"
               className="ds-anim-seal"
-              style={{ position: 'absolute', inset: 14, width: 68, height: 68, objectFit: 'cover', borderRadius: '50%', opacity: 0.85 }}
+              style={{ position: 'absolute', inset: '14.5%', width: '71%', height: '71%', objectFit: 'cover', borderRadius: '50%', opacity: 0.9 }}
             />
           </div>
 
           {/* Five dimensions lighting up as the lifecycle advances */}
-          <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+          <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 32 }}>
             {DIMENSION_KEYS.map((k, i) => {
               const lit = i < shownLit;
               return (
                 <span key={k} style={{
-                  fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700,
-                  padding: '6px 11px', borderRadius: 999,
-                  border: `1px solid ${lit ? 'rgba(239,192,60,0.5)' : BORDER2}`,
+                  fontSize: 'clamp(14px, 2.4vw, 22px)', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 800,
+                  padding: '12px 24px', borderRadius: 999,
+                  border: `2px solid ${lit ? 'rgba(239,192,60,0.5)' : BORDER2}`,
                   color: lit ? GOLD : MUTED,
                   background: lit ? 'rgba(239,192,60,0.08)' : 'transparent',
                   transition: reducedMotion ? 'none' : 'color 0.3s, border-color 0.3s, background 0.3s',
@@ -265,7 +265,7 @@ export default function Results() {
           </div>
 
           {statusData && (
-            <div style={{ fontSize: 11, color: MUTED, letterSpacing: '0.18em', textTransform: 'uppercase', textAlign: 'center' }}>
+            <div style={{ fontSize: 'clamp(14px, 2.4vw, 22px)', fontWeight: 700, color: MUTED, letterSpacing: '0.16em', textTransform: 'uppercase', textAlign: 'center' }}>
               Status: {humanStatus(statusData.status)}
             </div>
           )}
@@ -274,22 +274,23 @@ export default function Results() {
             <div
               role="alert"
               style={{
-                marginTop: 22,
-                padding: '12px 14px',
+                marginTop: 36,
+                padding: '24px 28px',
                 background: 'rgba(196,92,92,0.08)',
                 border: '1px solid rgba(196,92,92,0.32)',
                 borderRadius: 3,
                 color: RED,
-                fontSize: 13,
-                lineHeight: 1.55,
+                fontSize: 'clamp(17px, 2.8vw, 26px)',
+                fontWeight: 600,
+                lineHeight: 1.5,
               }}
             >
               We are still waiting for your score after five minutes. You can return to your dashboard and check back later; your call has been recorded.
-              <div style={{ marginTop: 12 }}>
+              <div style={{ marginTop: 22 }}>
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  style={primaryBtn(false)}
+                  style={{ ...primaryBtn(false), fontSize: 'clamp(15px, 2.4vw, 22px)', padding: '20px 28px' }}
                 >
                   Back to Dashboard
                 </button>
@@ -300,8 +301,9 @@ export default function Results() {
           {errorText && !timedOut && (
             <div
               style={{
-                marginTop: 16,
-                fontSize: 12,
+                marginTop: 24,
+                fontSize: 'clamp(15px, 2.4vw, 22px)',
+                fontWeight: 600,
                 color: RED,
                 textAlign: 'center',
               }}
@@ -378,21 +380,21 @@ export default function Results() {
   // feedback. Never the red error treatment.
   return (
     <div style={containerStyle}>
-      <div style={{ ...cardStyle, maxWidth: 640 }}>
-        <div style={kickerStyle}>Assessment Scored</div>
+      <div style={{ ...scoringCardStyle, maxWidth: 1080 }}>
+        <div style={{ ...kickerStyle, fontSize: 'clamp(13px, 2.4vw, 22px)', fontWeight: 700, textAlign: 'center', marginBottom: 20 }}>Assessment Scored</div>
 
-        <h1 style={titleStyle}>
+        <h1 style={{ ...titleStyle, fontSize: 'clamp(34px, 7vw, 64px)', fontWeight: 600, margin: '0 0 24px' }}>
           You did not pass this time, but you were close
         </h1>
 
         {/* Overall score circle - amber (close, not an error). */}
         <div
           style={{
-            width: 130,
-            height: 130,
+            width: 'min(280px, 62vw)',
+            height: 'min(280px, 62vw)',
             borderRadius: '50%',
-            border: `2px solid ${AMBER}`,
-            margin: '14px auto 16px',
+            border: `4px solid ${AMBER}`,
+            margin: '20px auto 28px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -400,18 +402,21 @@ export default function Results() {
             background: 'rgba(196,138,42,0.06)',
           }}
         >
-          <div style={{ fontFamily: VAULT_DISPLAY, fontSize: 48, color: AMBER, fontWeight: 600, lineHeight: 1 }}>
+          <div style={{ fontFamily: VAULT_DISPLAY, fontSize: 'clamp(64px, 16vw, 120px)', color: AMBER, fontWeight: 700, lineHeight: 1 }}>
             {overallNum != null ? <CountUp value={overallNum} duration={850} /> : '--'}
           </div>
-          <div style={{ fontFamily: VAULT_BODY, fontSize: 14, color: MUTED, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>
-            / {passThreshold}
+          <div style={{ fontFamily: VAULT_BODY, fontSize: 'clamp(18px, 3.2vw, 28px)', fontWeight: 700, color: MUTED, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
+            / 100
+          </div>
+          <div style={{ fontFamily: VAULT_BODY, fontSize: 'clamp(12px, 2vw, 16px)', fontWeight: 700, color: AMBER, marginTop: 6, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+            {passThreshold} to pass
           </div>
         </div>
 
         <SpeakingBandLine band={speakingBand} align="center" fontFamily={VAULT_BODY} muted={MUTED} style={{ marginBottom: 20 }} />
 
         {/* Approved body copy: actual score out of 100, with 70 to pass. */}
-        <p style={{ textAlign: 'center', marginBottom: 24, fontFamily: VAULT_BODY, fontSize: 14, color: 'rgba(238,233,223,0.82)', lineHeight: 1.65 }}>
+        <p style={{ textAlign: 'center', marginBottom: 36, fontFamily: VAULT_BODY, fontSize: 'clamp(17px, 2.8vw, 26px)', color: 'rgba(238,233,223,0.88)', lineHeight: 1.55 }}>
           {overallNum != null
             ? `We recorded your call and scored it: ${overallNum} out of 100, with ${passThreshold} to pass. That is a strong, fixable gap. Look over your feedback below, and you can run the simulator again once your short cooldown ends.`
             : `We recorded your call and your score is being finalized. Look over your feedback below, and you can run the simulator again once your short cooldown ends.`}
@@ -422,13 +427,13 @@ export default function Results() {
           <div
             style={{
               background: 'rgba(196,138,42,0.06)',
-              border: '1px solid rgba(196,138,42,0.28)',
-              borderRadius: 3,
-              padding: '14px 16px',
-              marginBottom: 24,
+              border: '2px solid rgba(196,138,42,0.34)',
+              borderRadius: 4,
+              padding: '24px 28px',
+              marginBottom: 36,
             }}
           >
-            <div style={{ fontSize: 10, color: AMBER, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>
+            <div style={{ fontSize: 'clamp(13px, 2.2vw, 20px)', color: AMBER, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 800, marginBottom: 16 }}>
               Areas to improve
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -438,22 +443,22 @@ export default function Results() {
                   style={{
                     display: 'inline-flex',
                     alignItems: 'baseline',
-                    gap: 6,
-                    fontSize: 13,
+                    gap: 10,
+                    fontSize: 'clamp(17px, 2.8vw, 26px)',
                     color: WHITE,
                     fontFamily: VAULT_BODY,
                     background: 'rgba(238,233,223,0.05)',
-                    border: `1px solid ${BORDER2}`,
-                    borderRadius: 3,
-                    padding: '6px 12px',
+                    border: `2px solid ${BORDER2}`,
+                    borderRadius: 4,
+                    padding: '12px 22px',
                   }}
                 >
-                  <span style={{ fontWeight: 600 }}>{d.label}</span>
-                  <span style={{ color: MUTED, fontVariantNumeric: 'tabular-nums' }}>{Math.round(d.score)}</span>
+                  <span style={{ fontWeight: 700 }}>{d.label}</span>
+                  <span style={{ color: AMBER, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{Math.round(d.score)}</span>
                 </span>
               ))}
             </div>
-            <div style={{ marginTop: 10, fontSize: 12, color: MUTED, lineHeight: 1.55 }}>
+            <div style={{ marginTop: 16, fontSize: 'clamp(15px, 2.4vw, 22px)', color: MUTED, lineHeight: 1.5 }}>
               Focus here next time. Your full breakdown is below.
             </div>
           </div>
@@ -461,7 +466,7 @@ export default function Results() {
 
         {/* Dimension breakdown (the "feedback below"; the scroll target). */}
         <div id="sim-breakdown" style={{ marginBottom: 28, scrollMarginTop: 24 }}>
-          <div style={{ fontSize: 10, color: MUTED, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 14 }}>
+          <div style={{ fontSize: 'clamp(13px, 2.2vw, 20px)', fontWeight: 800, color: MUTED, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 24 }}>
             Performance Breakdown
           </div>
           {DIMENSION_KEYS.map((k) => {
@@ -529,39 +534,39 @@ function DimensionRow({ label, score, feedback, weight }) {
     return () => cancelAnimationFrame(id);
   }, [pct, reduced]);
   return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-        <div style={{ width: 110, flexShrink: 0, display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span style={{ fontSize: 12, color: WHITE, fontWeight: 600 }}>{label}</span>
+    <div style={{ marginBottom: 26 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 6 }}>
+        <div style={{ width: 'clamp(130px, 28vw, 230px)', flexShrink: 0, display: 'flex', alignItems: 'baseline', gap: 10 }}>
+          <span style={{ fontSize: 'clamp(16px, 2.8vw, 26px)', color: WHITE, fontWeight: 700 }}>{label}</span>
           {typeof weight === 'number' && (
-            <span style={{ fontSize: 10, color: MUTED, fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ fontSize: 'clamp(12px, 2vw, 18px)', color: MUTED, fontVariantNumeric: 'tabular-nums' }}>
               {weight}%
             </span>
           )}
         </div>
-        <div style={{ flex: 1, height: 4, background: BORDER2, borderRadius: 2 }}>
+        <div style={{ flex: 1, height: 10, background: BORDER2, borderRadius: 5 }}>
           <div
             style={{
-              height: 4,
+              height: 10,
               width: `${reduced ? pct : barW}%`,
               background: pct >= 70 ? TEAL2 : pct >= 50 ? GOLD : RED,
-              borderRadius: 2,
+              borderRadius: 5,
               transition: reduced ? 'none' : 'width 0.85s cubic-bezier(0.22,1,0.36,1)',
             }}
           />
         </div>
-        <div style={{ fontSize: 12, color: WHITE, width: 38, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+        <div style={{ fontSize: 'clamp(20px, 3.6vw, 34px)', fontWeight: 800, color: WHITE, width: 'clamp(44px, 8vw, 72px)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
           {has ? `${Math.round(score)}` : '--'}
         </div>
       </div>
       {feedback && (
         <div
           style={{
-            fontSize: 12,
+            fontSize: 'clamp(15px, 2.4vw, 22px)',
             color: MUTED,
-            lineHeight: 1.6,
-            marginLeft: 120,
-            marginRight: 48,
+            lineHeight: 1.5,
+            marginLeft: 'clamp(0px, 28vw, 246px)',
+            marginRight: 'clamp(0px, 8vw, 88px)',
           }}
         >
           {feedback}
@@ -686,6 +691,16 @@ const cardStyle = {
   border: `1px solid ${BORDER}`,
   borderRadius: 4,
   padding: '32px 34px',
+};
+
+// Scoring (interim) screen card: roughly 2x the standard card so the
+// "Scoring your call" state reads big and bold. Font sizes inside use clamp()
+// so phones still fit without horizontal scroll.
+const scoringCardStyle = {
+  ...cardStyle,
+  maxWidth: 1080,
+  padding: 'clamp(28px, 6vw, 64px) clamp(20px, 6vw, 68px)',
+  borderWidth: 2,
 };
 
 const kickerStyle = {
@@ -897,16 +912,16 @@ function PassedCelebration({
 
           <div
             className="sim-passed-circle"
-            aria-label={`Score ${overallNum != null ? overallNum : 'unknown'} out of ${passThreshold}`}
+            aria-label={`Score ${overallNum != null ? overallNum : 'unknown'} out of 100`}
           >
             <div className="sim-passed-circle-number">
               {overallNum != null ? <CountUp value={overallNum} duration={850} /> : '--'}
             </div>
-            <div className="sim-passed-circle-denominator">/ {passThreshold}</div>
+            <div className="sim-passed-circle-denominator">/ 100</div>
           </div>
 
           <div className="sim-passed-pill">
-            Passed · {overallNum != null ? overallNum : '--'} / {passThreshold}
+            Passed · {overallNum != null ? overallNum : '--'} / 100
           </div>
 
           {overallNum != null && (
