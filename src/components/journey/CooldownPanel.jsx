@@ -86,7 +86,7 @@ export default function CooldownPanel({ endsAt, navigate }) {
             {lead && <p style={{ margin: '0 0 24px', fontSize: 18, maxWidth: 620 }}>{lead}</p>}
             <div className="jr-btns" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               {cd.ready ? (
-                <button type="button" style={goldBtn} onClick={() => navigate('/simulator?auto=true')}>Take the call simulator</button>
+                <button type="button" style={goldBtn} onClick={() => navigate('/simulator/warmup')}>Take the call simulator</button>
               ) : latest ? (
                 <button type="button" style={goldBtn} onClick={() => openResults(latest.session_id)}>Review your call feedback</button>
               ) : null}
