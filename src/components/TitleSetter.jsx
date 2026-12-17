@@ -50,6 +50,10 @@ const ROUTE_TITLES = [
     title: `Call Readiness Simulator · ${BRAND_SUFFIX}`,
   },
   {
+    match: (p) => p === '/simulator/warmup' || p === '/simulator/warmup/',
+    title: `Warm-up · ${BRAND_SUFFIX}`,
+  },
+  {
     match: (p) => /^\/simulator\/briefing\/[^/]+$/.test(p),
     title: `Scenario briefing · ${BRAND_SUFFIX}`,
   },

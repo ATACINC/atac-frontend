@@ -163,7 +163,12 @@ export default function WarmUp() {
             {mic.status === 'requesting' && <p style={{ margin: 0 }}>Waiting for microphone permission...</p>}
             {mic.status === 'failed' && (
               <>
-                <p style={{ margin: '0 0 14px', color: J.redText }}>{mic.errorText}</p>
+                <p style={{ margin: '0 0 10px', color: J.redText }}>{mic.errorText}</p>
+                <ul style={{ margin: '0 0 16px', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <li>Plug in your headset, then click Try again.</li>
+                  <li>Click the lock icon by the web address and set Microphone to Allow.</li>
+                  <li>Close other apps that use the microphone, like Zoom or Teams.</li>
+                </ul>
                 <button type="button" style={outlineBtn} onClick={() => mic.start()}>Try again</button>
               </>
             )}
