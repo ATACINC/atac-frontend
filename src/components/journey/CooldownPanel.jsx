@@ -33,14 +33,16 @@ const outlineBtn = {
   padding: '15px 24px', fontWeight: 700, fontSize: 16, fontFamily: J.font, cursor: 'pointer',
 };
 
-export default function CooldownPanel({ endsAt, navigate }) {
+export default function CooldownPanel({ endsAt, navigate, openNow = false }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
   const { attempts, loading } = useSimHistory(true);
-  const cd = countdown(endsAt, now);
+  // openNow: the wait is already over (retry-ready state), so there is no
+  // countdown to show: go straight to the ready layout.
+  const cd = openNow ? { ready: true, text: 'Open now' } : countdown(endsAt, now);
   const latest = attempts[0] || null;
   const prev = attempts[1] || null;
   const passMark = latest?.pass_threshold ?? PASS_MARK_DEFAULT;
@@ -56,7 +58,7 @@ export default function CooldownPanel({ endsAt, navigate }) {
   } else {
     const parts = [`That is ${gap} ${gap === 1 ? 'point' : 'points'} to go`];
     if (delta != null && delta !== 0) parts[0] += `, ${delta > 0 ? 'up' : 'down'} ${Math.abs(delta)} from your previous try`;
-    lead = `${parts[0]}. ${cd.ready ? 'Your next scored call is open now.' : 'Your next scored call opens soon.'}${weak.length ? ' Use the time on the areas below.' : ''}`;
+    lead = `${parts[0]}. ${cd.ready ? 'Your next scored call is open now.' : 'Your next scored call opens soon.'}${weak.length ? (cd.ready ? ' Look over the areas below first.' : ' Use the time on the areas below.') : ''}`;
   }
 
   return (
