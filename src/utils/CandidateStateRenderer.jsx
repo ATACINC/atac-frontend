@@ -149,7 +149,11 @@ export default function CandidateStateRenderer({
 
   const heading = typeof cfg.heading === 'function' ? cfg.heading(flowState) : cfg.heading;
   const ctaLabel = typeof cfg.ctaLabel === 'function' ? cfg.ctaLabel(flowState) : cfg.ctaLabel;
-  const ctaTarget = action?.url || cfg.fallbackUrl || null;
+  // Phase 2a: the simulator hero goes through the 60-second warm-up first;
+  // the warm-up hands off to /simulator?auto=true (the resolver's own URL).
+  const ctaTarget = nextStep === 'take_simulator'
+    ? '/simulator/warmup'
+    : (action?.url || cfg.fallbackUrl || null);
 
   const handleClick = () => {
     if (cfg.handler === 'navigate') {

@@ -8,6 +8,7 @@ import brandLogo from '../assets/atac-globalcx-logo-header.png';
 import certificateSeal from '../assets/agcx-certificate-seal-cropped.png';
 import { useAssessmentConfig } from '../hooks/useAssessmentConfig';
 import CountUp from '../components/CountUp';
+import AssessmentPassedNext from '../components/journey/AssessmentPassedNext';
 import { color as ds, font as dsFont, goldButton } from '../designSystem/tokens';
 
 /* ── Palette mapped to the redesign tokens (names kept; values now from
@@ -1178,6 +1179,19 @@ export default function Assessment() {
     const topDomain = rankedDomains[0];
     const focusDomain = rankedDomains[rankedDomains.length - 1];
 
+    // Phase 2a journey: passed, simulator still to do. One clear action
+    // (warm-up then scored call) instead of the generic result layout.
+    if (showSimulatorCta) {
+      return (
+        <AssessmentPassedNext
+          scorePct={scorePct}
+          passMarkPct={passMarkPct}
+          domainRows={domainRows.map((r) => ({ key: r.key, label: r.label, pct: r.pct }))}
+          navigate={navigate}
+        />
+      );
+    }
+
     return (
       <div style={{ ...base, padding: '52px 44px', minHeight: '100vh' }}>
         {hairline}
@@ -1199,8 +1213,8 @@ export default function Assessment() {
                   {passed
                     ? (showSimulatorCta
                         ? 'You passed the assessment. To earn your blockchain-verified credential, complete the ATAC Call Readiness Simulator.'
-                        : 'You passed the Remote CX Readiness Assessment. Your result now becomes a clear, employer-facing credential moment with proof, performance, and next steps in one place.')
-                    : 'This result is a readiness signal, not a dead end. The page now gives candidates a clear view of where they stand and what to focus on before the next attempt or course step.'}
+                        : 'You passed the Remote CX Readiness Assessment. Download your certificate and share your verification link.')
+                    : 'Not this time. You can retake the assessment after 24 hours. Your strongest and weakest areas are below, so you know where to focus.'}
                 </p>
               </div>
 

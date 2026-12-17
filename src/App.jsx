@@ -26,6 +26,7 @@ const SimulatorEntry          = lazy(() => import('./pages/simulator/SimulatorEn
 const SimulatorBriefing       = lazy(() => import('./pages/simulator/Briefing'));
 const SimulatorCall           = lazy(() => import('./pages/simulator/Call'));
 const SimulatorResults        = lazy(() => import('./pages/simulator/Results'));
+const SimulatorWarmUp         = lazy(() => import('./pages/simulator/WarmUp'));
 import SimulatorLoadingScreen from './pages/simulator/SimulatorLoadingScreen';
 import SimulatorErrorBoundary from './components/SimulatorErrorBoundary';
 
@@ -81,6 +82,7 @@ export default function App() {
                   <Suspense fallback={<SimulatorLoadingScreen />}>
                     <Routes>
                       <Route index                 element={<SimulatorEntry />} />
+                      <Route path="warmup"         element={<SimulatorWarmUp />} />
                       <Route path="briefing/:sessionId" element={<SimulatorBriefing />} />
                       <Route path="call/:sessionId"     element={<SimulatorCall />} />
                       <Route path="results/:sessionId"  element={<SimulatorResults />} />
