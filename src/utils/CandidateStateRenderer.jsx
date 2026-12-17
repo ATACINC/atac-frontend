@@ -118,6 +118,16 @@ export default function CandidateStateRenderer({
     return <CooldownPanel endsAt={timers?.simulator_cooldown_ends_at} navigate={navigate} />;
   }
 
+  // Retry-ready: the candidate has a scored call that did not pass and the
+  // wait is over. Keep the same panel (score, feedback, focus areas, history)
+  // with the ready button, instead of dropping back to the generic hero.
+  if (nextStep === 'take_simulator') {
+    const last = flowState.context && flowState.context.latestSimSession;
+    if (last && last.score_overall != null && last.pass_fail === false) {
+      return <CooldownPanel openNow navigate={navigate} />;
+    }
+  }
+
   if (nextStep === 'simulator_queued') {
     // Display-only. Admission into the call is driven by the /assign re-poll
     // on the simulator page, NOT by /me/state; this card just keeps the
