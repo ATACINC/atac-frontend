@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import useSimHistory from '../../hooks/useSimHistory';
 import {
-  J, dimKeys, dimLabel, weakDims, formatWhen, shortDate, SIM_DIM_TIP, PASS_MARK_DEFAULT,
+  J, dimKeys, dimLabel, weakDims, formatWhen, shortDate, SIM_DIM_TIP, PASS_MARK_DEFAULT, PRACTICE_ON,
 } from './simJourney';
 
 // Simulator retake cooldown (Phase 1). Replaces the old dead-end card
@@ -94,6 +94,9 @@ export default function CooldownPanel({ endsAt, navigate, openNow = false }) {
               ) : null}
               {cd.ready && latest && (
                 <button type="button" style={outlineBtn} onClick={() => openResults(latest.session_id)}>Review your last call first</button>
+              )}
+              {PRACTICE_ON && (
+                <button type="button" style={outlineBtn} onClick={() => navigate('/simulator/practice')}>Practise in the meantime (not scored)</button>
               )}
             </div>
           </div>

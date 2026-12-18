@@ -22,6 +22,9 @@ export const SIM_DIM_TIP = {
 };
 
 export const PASS_MARK_DEFAULT = 70;
+// Practice calls (Phase 2b) show only when the build flag is on, so the
+// feature can ship dark and be switched on separately.
+export const PRACTICE_ON = import.meta.env.VITE_PRACTICE_ENABLED === 'true';
 export const SIM_RETAKE_HOURS = 24;
 
 export function dimLabel(key) {
