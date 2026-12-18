@@ -107,8 +107,9 @@ export default function Results() {
         if (cancelled) return;
         setStatusData(res.data);
         setErrorText('');
-        if (res.data && res.data.status === 'scored') {
-          // Terminal state reached. Stop polling + clean up session.
+        if (res.data && (res.data.status === 'scored' || (res.data.status === 'failed' && res.data.incomplete))) {
+          // Terminal state reached (scored, or an unscored call the backend
+          // has classified). Stop polling + clean up session.
           if (pollRef.current) {
             clearInterval(pollRef.current);
             pollRef.current = null;
@@ -215,6 +216,19 @@ export default function Results() {
   }, [statusData?.status, reducedMotion]);
   const shownLit = (statusData?.status === 'scored' || reducedMotion) ? 5 : litDims;
 
+  // ---------- Unscored call (too short, dropped, or our error) ----------
+  // Never counts as an attempt and never starts the 24h cooldown. Show it
+  // straight away instead of the 5-minute scoring spinner.
+  if (statusData && statusData.status === 'failed' && statusData.incomplete) {
+    return (
+      <IncompletePanel
+        info={statusData.incomplete}
+        isPioneer={isPioneerFlow}
+        navigate={navigate}
+      />
+    );
+  }
+
   // ---------- Loading / interim ----------
   if (!statusData || statusData.status !== 'scored') {
     return (
@@ -286,7 +300,7 @@ export default function Results() {
                 lineHeight: 1.5,
               }}
             >
-              We are still waiting for your score after five minutes. You can return to your dashboard and check back later; your call has been recorded.
+              We are still waiting for your score after five minutes. Go back to your dashboard and check again shortly. If your call could not be scored, it will not count as an attempt.
               <div style={{ marginTop: 22 }}>
                 <button
                   type="button"
@@ -662,7 +676,7 @@ function OutcomeBlock({ passed, isPioneer, credentialId }) {
 }
 
 function humanStatus(s) {
-  if (s === 'in_progress') return 'Call in progress';
+  if (s === 'in_progress') return 'Wrapping up your call';
   if (s === 'completed')   return 'Call completed';
   if (s === 'scoring')     return 'Scoring';
   // Any other interim or terminal status (e.g. 'failed',
@@ -671,6 +685,59 @@ function humanStatus(s) {
   // in-progress copy; the five-minute failsafe popup is the only place a
   // terminal state may appear.
   return 'Still scoring your call';
+}
+
+const INCOMPLETE_COPY = {
+  short:   { title: 'That call was too short to score.', body: 'It does not count as one of your attempts.' },
+  dropped: { title: 'The call dropped before we could score it.', body: 'It does not count as one of your attempts.' },
+  error:   { title: 'We could not score that call.', body: 'This was on our side, not yours. It does not count as one of your attempts, and our team has been told.' },
+};
+
+function IncompletePanel({ info, isPioneer, navigate }) {
+  const copy = INCOMPLETE_COPY[info && info.kind] || INCOMPLETE_COPY.error;
+  const retryOpen = !info || info.retry_open !== false;
+  let retryText = 'You can start again now.';
+  if (!retryOpen) {
+    const at = info.retry_at ? new Date(info.retry_at) : null;
+    retryText = at && !Number.isNaN(at.getTime())
+      ? `You can start again at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`
+      : 'You can start again in a few minutes.';
+  }
+  const startAgain = () => {
+    try { sessionStorage.removeItem('atac_sim_session'); } catch { /* ignore */ }
+    navigate(isPioneer ? '/dashboard' : '/simulator?auto=true');
+  };
+  return (
+    <div style={containerStyle}>
+      <div style={scoringCardStyle}>
+        <div style={{ fontSize: 'clamp(13px, 2vw, 16px)', letterSpacing: '0.24em', textTransform: 'uppercase', color: GOLD, fontWeight: 700, textAlign: 'center', marginBottom: 14 }}>
+          Call not scored
+        </div>
+        <h1 style={{ fontFamily: VAULT_DISPLAY, fontSize: 'clamp(30px, 5vw, 48px)', color: WHITE, margin: '0 0 18px', lineHeight: 1.15, textAlign: 'center' }}>
+          {copy.title}
+        </h1>
+        <p style={{ fontSize: 'clamp(17px, 2.6vw, 22px)', color: '#E6E3DA', lineHeight: 1.6, textAlign: 'center', margin: '0 0 8px' }}>
+          {copy.body}
+        </p>
+        <p style={{ fontSize: 'clamp(17px, 2.6vw, 22px)', color: '#E6E3DA', lineHeight: 1.6, textAlign: 'center', margin: '0 0 28px', fontWeight: 700 }}>
+          {retryText}
+        </p>
+        <p style={{ fontSize: 'clamp(15px, 2.2vw, 18px)', color: MUTED, lineHeight: 1.6, textAlign: 'center', margin: '0 0 28px' }}>
+          Tip: stay on the call until the customer's issue is sorted and you have closed the call.
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 420, margin: '0 auto' }}>
+          {retryOpen && !isPioneer && (
+            <button type="button" onClick={startAgain} style={{ ...primaryBtn(false), fontSize: 'clamp(14px, 2.2vw, 18px)', padding: '18px 24px' }}>
+              Start again
+            </button>
+          )}
+          <button type="button" onClick={() => navigate('/dashboard')} style={{ ...outlinedBtn(false), fontSize: 'clamp(13px, 2vw, 16px)', padding: '16px 24px', minHeight: 44 }}>
+            Back to my dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function pluralize(count, word) {

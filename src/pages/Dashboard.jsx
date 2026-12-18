@@ -345,6 +345,10 @@ export default function Dashboard() {
   // 24h retake window. Used to give the welcome subtitle state-correct
   // copy instead of the stale "complete your assessment" default.
   const isSimulatorCooldown = isFlowReady && flowState.nextStep === 'simulator_cooldown';
+  // The validation card follows the state resolver, which limits it to real
+  // pre-M2 Pioneers. simulator_verified alone is FALSE on every post-M2 mint
+  // by design, so gating on it showed the card to people who already passed.
+  const isPioneerRevalidate = isFlowReady && flowState.nextStep === 'pioneer_revalidate';
   // Phase 1 journey: in every simulator state the progress tracker and the
   // state hero carry the next action, so the legacy welcome line and the
   // empty credentials/certificate grid are redundant (and overlap on phones).
@@ -487,7 +491,7 @@ export default function Dashboard() {
         <CandidateStateRenderer
           flowState={flowState}
           navigate={navigate}
-          pioneerCardActive={credentials.some(
+          pioneerCardActive={isPioneerRevalidate && credentials.some(
             (c) => c.simulator_verified === false || c.simulatorVerified === false
           )}
           onOpenPhotoVerification={() => { photoVerification.ensure().catch(() => {}); }}
@@ -617,6 +621,7 @@ export default function Dashboard() {
                   Undefined / missing field does NOT qualify, by design.
                 */}
                 {(() => {
+                  if (!isPioneerRevalidate) return null;
                   const pioneerCred = credentials.find(
                     (c) => c.simulator_verified === false || c.simulatorVerified === false
                   );
@@ -666,7 +671,7 @@ export default function Dashboard() {
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: TEAL2, marginBottom: 10 }}>ISORA Community</div>
                     <div style={{ fontFamily: VAULT_DISPLAY, fontSize: 30, fontWeight: 300, color: WHITE, marginBottom: 8 }}>You're invited to join the network.</div>
-                    <div style={{ fontSize: 14, color: 'rgba(238,233,223,0.66)', lineHeight: 1.75 }}>Connect with certified CX professionals, access job leads, peer support, and resources built for remote CX excellence.</div>
+                    <div style={{ fontSize: 14, color: 'rgba(238,233,223,0.66)', lineHeight: 1.75 }}>Connect with certified CX professionals, peer support, and resources built for remote CX excellence.</div>
                   </div>
                   <a href="https://jeuumk0um700vulubke9.app.clientclub.net/communities/groups/cxgroup/home?invite=69ef67f4271fe1ed0adb9f82" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: TEAL, color: WHITE, textDecoration: 'none', padding: '15px 20px', borderRadius: 2, fontFamily: VAULT_BODY, fontSize: 12, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase' }}>
                     Join ISORA
@@ -952,7 +957,7 @@ export default function Dashboard() {
                     You're invited to join the network.
                   </div>
                   <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.7 }}>
-                    Connect with certified CX professionals globally. Access job leads, peer support, and resources inside ISORA, the community built for remote CX excellence.
+                    Connect with certified CX professionals globally. Get peer support and resources inside ISORA, the community built for remote CX excellence.
                   </div>
                 </div>
 

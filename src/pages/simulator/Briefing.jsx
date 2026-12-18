@@ -77,7 +77,7 @@ const SCORING_DIMENSIONS = [
   { name: 'Empathy',    weight: 25, description: "Acknowledging the customer's situation and emotions" },
   { name: 'Resolution', weight: 30, description: 'Identifying the issue and moving toward a clear outcome' },
   { name: 'Tone',       weight: 20, description: 'Calm, confident delivery throughout the call' },
-  { name: 'Close',      weight: 15, description: 'Confirming next steps and ending the call cleanly' },
+  { name: 'Call close', weight: 15, description: 'Confirming next steps and ending the call cleanly' },
 ];
 
 // Five Concrete Moves coaching content. Resolution is the systematic
@@ -809,7 +809,7 @@ export default function Briefing() {
                 }}
               >
                 <li style={{ marginBottom: 4 }}>Speak first when the call begins</li>
-                <li style={{ marginBottom: 4 }}>Aim for 4 to 6 minutes of conversation</li>
+                <li style={{ marginBottom: 4 }}>Stay on until the issue is sorted and you have closed the call</li>
                 <li>Watch your mic indicator during the call</li>
               </ul>
             </div>
