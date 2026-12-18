@@ -18,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { Conversation } from '@elevenlabs/client';
 import API from '../../api/client';
 import { useMicCheck, METER_BARS } from '../../hooks/useMicCheck';
-import { J } from '../../components/journey/simJourney';
+import { J, PRACTICE_ON } from '../../components/journey/simJourney';
 
 const MAX_SECONDS = 75;
 
@@ -218,6 +218,9 @@ export default function WarmUp() {
             <p style={{ margin: '0 0 20px' }}>Your scored call uses the same microphone and browser. Next is your briefing, where you meet your customer.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <button type="button" style={goldBtn} onClick={goBriefing}>Go to my briefing</button>
+              {PRACTICE_ON && (
+                <button type="button" style={outlineBtn} onClick={() => navigate('/simulator/practice')}>Do a practice call first</button>
+              )}
               <button type="button" style={outlineBtn} onClick={() => navigate('/dashboard')}>Not now, back to dashboard</button>
             </div>
           </section>

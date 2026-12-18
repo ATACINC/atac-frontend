@@ -2,7 +2,7 @@ import { useState } from 'react';
 import API from '../../api/client';
 import SmsConsentCapture from '../SmsConsentCapture';
 import ProgressTrackerStatic from './ProgressTrackerStatic';
-import { J } from './simJourney';
+import { J, PRACTICE_ON } from './simJourney';
 
 // Assessment passed, simulator still to do (Phase 2a). One obvious action:
 // a 60-second warm-up, then the scored call. On phones we recommend
@@ -97,6 +97,9 @@ export default function AssessmentPassedNext({ scorePct, passMarkPct, domainRows
                   </>
                 ) : (
                   <button type="button" style={goldBtn} onClick={start}>Check my mic and start</button>
+                )}
+                {PRACTICE_ON && (
+                  <button type="button" style={outlineBtn} onClick={() => navigate('/simulator/practice')}>Practise first (not scored)</button>
                 )}
               </div>
               {linkMsg && <p role="status" style={{ margin: '12px 0 0', color: linkState === 'error' ? J.redText : J.greenText }}>{linkMsg}</p>}
